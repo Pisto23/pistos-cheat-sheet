@@ -1,6 +1,6 @@
 #!/bin/zsh
 
-# Define password for sudo authentication and authenticate with sudo right away
+# Create a file that contains the password and set the environment variable PASSWORD_FILE to point to it before running this script.
 
 if [ -z "$PASSWORD_FILE" ]; then
     echo "Error: PASSWORD_FILE environment variable is not set."
@@ -36,8 +36,11 @@ sudo apt update
 # Install latest Version
 sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
 
-# Verify that docker is correct installed and working without sudo
-docker run hello-world
+# Since we need a new session for the group change to take effect, we can use newgrp to switch to the docker group in a subshell
+newgrp docker <<EONG
+  echo "Testing Docker..."
+  docker run hello-world
+  docker image rm hello-world --force
+EONG
 
-# Remove hello-world image afterward to keep it clean
-docker image rm hello-world --force
+echo "Setup done! Restart your shell or log out and back in to use Docker."
